@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08050f">
+  <title>Convite Digital</title>
+  <style>
+    :root {
+      --background: #08050f;
+      --purple: #a96bff;
+      --cyan: #55f7ff;
+      --pink: #ff4fd8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+    }
+
+    body {
+      min-width: 0;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      color: #f8f7ff;
+      background:
+        #000;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      content: "";
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 26px 26px;
+      opacity: 0.5;
+    }
+
+    body.is-open { overflow-y: auto; }
+
+    .cover {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      background: #000;
+      transition: opacity 0.85s ease, transform 0.85s ease, visibility 0.85s ease;
+    }
+
+    .cover.is-opening {
+      opacity: 0;
+      transform: scale(1.04) translateY(-18px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cover-content {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      justify-items: center;
+    }
+
+    .cover-image {
+      width: 100vw;
+      height: 100dvh;
+      object-fit: contain;
+      cursor: pointer;
+      border: 0;
+      border-radius: 0;
+      background: #000;
+      box-shadow: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .cover-image:active { transform: scale(0.97); filter: brightness(1.08); }
+    .cover-image:focus-visible { outline: 3px solid var(--cyan); outline-offset: 5px; }
+
+    .pages {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease 0.35s, visibility 0.8s ease 0.35s;
+    }
+
+    body.is-open .pages { opacity: 1; visibility: visible; }
+
+    .invite-screen {
+      width: 100%;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 0;
+      padding: 0;
+      scroll-snap-align: start;
+    }
+
+    .screen-tag {
+      display: none;
+    }
+
+    .gallery-image {
+      display: block;
+      width: 100vw;
+      height: 100svh;
+      max-height: none;
+      object-fit: contain;
+      border: 0;
+      border-radius: 0;
+      background: #000;
+      box-shadow: none;
+    }
+
+    .maps-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 60px;
+      padding: 15px 18px;
+      color: #07101c;
+      background: linear-gradient(180deg, #f8fdff, #cbd8e8 48%, #8499b0);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      box-shadow: 0 8px 0 #56677d, 0 17px 28px rgba(0, 0, 0, 0.42);
+      font-size: clamp(0.76rem, 3.5vw, 0.95rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      line-height: 1.25;
+      text-align: center;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .maps-button:active { transform: translateY(6px); filter: brightness(0.97); }
+
+    .last-screen {
+      position: relative;
+      justify-content: flex-start;
+      min-height: auto;
+    }
+
+    .last-screen .maps-button {
+      position: absolute;
+      top: 42svh;
+      left: 50%;
+      z-index: 2;
+      width: 82px;
+      height: 82px;
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+      transform: translate(-50%, -50%);
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      box-shadow: none;
+      font-size: 0;
+      line-height: 0;
+      animation: none;
+    }
+
+    .last-screen .maps-button:active {
+      transform: translate(-50%, -50%) scale(0.92);
+    }
+
+    .countdowns {
+      position: absolute;
+      top: 65svh;
+      left: 50%;
+      z-index: 2;
+      width: min(82vw, 370px);
+      display: grid;
+      gap: 55px;
+      padding: 0;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .countdown {
+      text-align: center;
+      color: #fff;
+      font-size: clamp(1.05rem, 5.5vw, 1.45rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Ajuste da posição do contador do baile para o campo abaixo do horário. */
+    .countdown:nth-child(2) {
+      transform: translateY(118px);
+    }
+
+    @keyframes locationPulse {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ALTERE AQUI: substitua o arquivo abaixo caso queira usar outra música -->
+  <audio id="backgroundMusic" loop preload="auto" aria-label="Música do convite">
+    <source src="Mc Marcinho - Glamurosa - Mc Marcinho (youtube).mp3" type="audio/mpeg">
+  </audio>
+
+  <section class="cover" id="cover" aria-label="Capa do convite">
+    <div class="cover-content">
+      <!-- ALTERE AQUI: substitua foto1.jpeg pelo nome da imagem da Tela 1 / envelope -->
+      <img class="cover-image" id="coverImage" src="foto1.jpeg" alt="Capa do convite de formatura. Clique para abrir." role="button" tabindex="0">
+    </div>
+  </section>
+
+  <main class="pages" id="pages" aria-label="Páginas do convite">
+    <section class="invite-screen" aria-label="Tela 2">
+      <p class="screen-tag">Tela 02 / 09</p>
+      <!-- ALTERE AQUI: substitua foto2.jpeg pelo nome da imagem da Tela 2 -->
+      <img class="gallery-image" src="foto2.jpeg" alt="Imagem da Tela 2 do convite">
+    </section>
+
+    <section class="invite-screen" aria-label="Tela 3">
+      <p class="screen-tag">Tela 03 / 09</p>
+      <!-- ALTERE AQUI: substitua foto3.jpeg pelo nome da imagem da Tela 3 -->
+      <img class="gallery-image" src="foto3.jpeg" alt="Imagem da Tela 3 do convite">
+    </section>
+
+    <section class="invite-screen" aria-label="Tela 4">
+      <p class="screen-tag">Tela 04 / 09</p>
+      <!-- ALTERE AQUI: substitua foto4.jpeg pelo nome da imagem da Tela 4 -->
+      <img class="gallery-image" src="foto4.jpeg" alt="Imagem da Tela 4 do convite">
+    </section>
+
+    <section class="invite-screen" aria-label="Tela 5">
+      <p class="screen-tag">Tela 05 / 09</p>
+      <!-- ALTERE AQUI: substitua foto5.jpeg pelo nome da imagem da Tela 5 -->
+      <img class="gallery-image" src="foto5.jpeg" alt="Imagem da Tela 5 do convite">
+    </section>
+
+    <section class="invite-screen" aria-label="Tela 6">
+      <p class="screen-tag">Tela 06 / 09</p>
+      <!-- ALTERE AQUI: substitua foto6.jpeg pelo nome da imagem da Tela 6 -->
+      <img class="gallery-image" src="foto6.jpeg" alt="Imagem da Tela 6 do convite">
+    </section>
+
+    <section class="invite-screen" aria-label="Tela 7">
+      <p class="screen-tag">Tela 07 / 09</p>
+      <!-- ALTERE AQUI: substitua foto7.jpeg pelo nome da imagem da Tela 7 -->
+      <img class="gallery-image" src="foto7.jpeg" alt="Imagem da Tela 7 do convite">
+    </section>
+
+    <section class="invite-screen" aria-label="Tela 8">
+      <p class="screen-tag">Tela 08 / 09</p>
+      <!-- ALTERE AQUI: substitua foto8.jpeg pelo nome da imagem da Tela 8 -->
+      <img class="gallery-image" src="foto8.jpeg" alt="Imagem da Tela 8 do convite">
+    </section>
+
+    <section class="invite-screen" aria-label="Tela 8">
+      <p class="screen-tag">Tela 08 / 09</p>
+      <!-- ALTERE AQUI: substitua foto8.jpeg pelo nome da imagem da Tela 8 -->
+      <img class="gallery-image" src="foto9.jpeg" alt="Imagem da Tela 8 do convite">
+    </section>
+
+    <section class="invite-screen" aria-label="Tela 8">
+      <p class="screen-tag">Tela 08 / 09</p>
+      <!-- ALTERE AQUI: substitua foto8.jpeg pelo nome da imagem da Tela 8 -->
+      <img class="gallery-image" src="foto10.jpeg" alt="Imagem da Tela 8 do convite">
+    </section>
+
+    <section class="invite-screen last-screen" aria-label="Tela 9 e localização">
+      <p class="screen-tag">Tela 09 / 09</p>
+      <!-- ALTERE AQUI: substitua video1.mp4 pelo nome do seu vídeo/GIF animado -->
+      <video class="gallery-image" src="video1.mp4" autoplay muted loop playsinline preload="auto" aria-label="Animação da localização"></video>
+      <section class="countdowns" aria-label="Contagens regressivas">
+        <div class="countdown">
+          <div id="countdownGraduation" aria-live="polite"></div>
+        </div>
+        <div class="countdown">
+          <div id="countdownParty" aria-live="polite"></div>
+        </div>
+      </section>
+      <!-- ALTERE AQUI: substitua o link abaixo pelo endereço correto do Google Maps -->
+      <a class="maps-button" href="https://maps.app.goo.gl/YTHs92YL8ND9SEDF7" target="_blank" rel="noopener noreferrer" aria-label="Abrir localização no Google Maps"></a>
+    </section>
+  </main>
+
+  <script>
+    const cover = document.getElementById("cover");
+    const coverImage = document.getElementById("coverImage");
+    const backgroundMusic = document.getElementById("backgroundMusic");
+    const graduationCountdown = document.getElementById("countdownGraduation");
+    const partyCountdown = document.getElementById("countdownParty");
+
+    function updateCountdown(element, targetDate) {
+      const remaining = Math.max(0, targetDate - Date.now());
+      const totalSeconds = Math.floor(remaining / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      element.textContent = `${days}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+    }
+
+    const graduationDate = new Date("2027-01-29T19:00:00-03:00").getTime();
+    const partyDate = new Date("2027-01-30T23:00:00-03:00").getTime();
+
+    function updateAllCountdowns() {
+      updateCountdown(graduationCountdown, graduationDate);
+      updateCountdown(partyCountdown, partyDate);
+    }
+
+    updateAllCountdowns();
+    setInterval(updateAllCountdowns, 1000);
+
+    function openInvitation() {
+      if (document.body.classList.contains("is-open")) return;
+      document.body.classList.add("is-open");
+      cover.classList.add("is-opening");
+      cover.setAttribute("aria-hidden", "true");
+      backgroundMusic.play().catch(() => {
+        // Alguns navegadores podem bloquear o áudio até um novo toque do usuário.
+      });
+    }
+
+    coverImage.addEventListener("click", openInvitation);
+    coverImage.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openInvitation();
+      }
+    });
+  </script>
+</body>
+</html>
